@@ -1,7 +1,6 @@
-
 / /website 302
-/site /kmds-home78.html 200
-/website /kmds-home78.html 200
+/site /app-website.html 200
+/website /app-website.html 200
 /market /kmds-shop67.html 200
 /marketplace /kmds-shop67.html 200
 /apply /kmds-shop67.html#page=sell 302
@@ -26,6 +25,7 @@
 /kmds-home75 /website 302
 /kmds-home76 /website 302
 /kmds-home77 /website 302
+/kmds-home78 /website 302
 /kmds-dispatch-37 /delivery 302
 /kmds-dispatch-38 /delivery 302
 /kmds-dispatch-39 /delivery 302
