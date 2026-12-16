@@ -7,7 +7,7 @@
 :root{--g:#b8932f;--gd:#8a6414;--ink:#16130c;--m:#7a7464;--l:#e8e2d0;--bg:#f6f3ea;--rd:#b3261e;--gn:#1a7f4b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
 .top{background:#0b0a08;color:#fff;padding:18px 20px;text-align:center;position:relative}.top b{font-family:Georgia,serif;font-size:24px;letter-spacing:2px;color:#d9b650}.top small{display:block;color:#b9b19a;letter-spacing:2px;font-size:11px;margin-top:4px;text-transform:uppercase}.top a{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#d9b650;text-decoration:none;font-size:14px}
-.w{max-width:520px;margin:0 auto;padding:20px 16px 50px}
+.w{max-width:640px;margin:0 auto;padding:20px 16px 50px}
 h1{font-family:Georgia,serif;font-size:27px;margin:4px 0 6px}.lead{color:var(--m);margin:0 0 16px;line-height:1.45}
 .c{background:#fff;border:1px solid var(--l);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(40,30,0,.07);margin-bottom:14px}
 .c h2{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--gd);margin:0 0 12px;display:flex;align-items:center;gap:8px}.c h2 i{font-style:normal;width:22px;height:22px;border-radius:50%;background:#16130c;color:#d9b650;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
@@ -30,10 +30,33 @@ input:focus,select:focus,textarea:focus{outline:2px solid #e0bd58;border-color:#
 .sl{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px solid #2a261c}.sl:last-child{border:0}.sl span:first-child{color:#d8d0b8}.tot{border-top:1px solid #4a4332;margin-top:6px;padding-top:8px}
 .pl{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;text-align:left;border-top:1px solid var(--l);padding:10px 0;font-size:14px}.pl .n{width:26px;height:26px;border-radius:50%;background:#16130c;color:#d9b650;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}.pl .c4{font-family:Georgia,serif;font-size:20px;letter-spacing:4px;color:var(--gd)}
 .st{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}.st td{padding:6px 4px;vertical-align:top;border-top:1px solid #e8e0c6}.st td:first-child{white-space:nowrap;font-weight:600}
+
+.pk2{display:grid;gap:14px;margin:8px 0 22px}
+.pc{position:relative;display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;width:100%;text-align:left;border:1px solid #e1d9bf;background:#fff;border-radius:20px;padding:20px 18px;font:inherit;cursor:pointer;box-shadow:0 8px 28px rgba(40,30,0,.08);transition:transform .15s,box-shadow .15s,border-color .15s;color:var(--ink)}
+.pc:hover,.pc:active{transform:translateY(-2px);border-color:#d9b650;box-shadow:0 12px 32px rgba(184,147,47,.22)}
+.pc .ic{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#e0bd58,#b8932f);display:flex;align-items:center;justify-content:center}
+.pc .ic svg{width:30px;height:30px;stroke:#16130c;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pc b{display:block;font-size:18px;font-family:Georgia,serif;margin-bottom:4px}
+.pc small{display:block;color:var(--m);font-size:14px;line-height:1.4}
+.pc .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pc .chips span{font-size:11.5px;font-weight:600;color:#6b5514;background:#fbf6e6;border:1px solid #ecdcaa;border-radius:99px;padding:3px 9px}
+.pc .go{font-size:22px;color:var(--gd);font-weight:700}
+.pc.dk{background:linear-gradient(145deg,#16130c,#2a2314);border-color:#3a301a;color:#fff}.pc.dk small{color:#c9c1a8}.pc.dk .chips span{background:#2d2616;border-color:#4a3e20;color:#e6cd82}.pc.dk .go{color:#d9b650}
+.pc .tg2{position:absolute;top:-10px;right:16px;background:#d9b650;color:#16130c;font-size:11px;font-weight:800;letter-spacing:.6px;padding:4px 10px;border-radius:99px}
+.hw{background:#fff;border:1px solid var(--l);border-radius:20px;padding:20px 18px;margin-bottom:16px}
+.hw h2{font-family:Georgia,serif;font-size:19px;margin:0 0 14px}
+.hs{display:grid;gap:14px}.hs div{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}.hs i{font-style:normal;width:34px;height:34px;border-radius:50%;background:#16130c;color:#d9b650;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}.hs b{display:block;font-size:15px;margin-bottom:2px}.hs span{color:var(--m);font-size:13.5px;line-height:1.4}
+.hp{text-align:center;color:var(--m);font-size:14px;margin:6px 0 0}.hp a{color:var(--gd);font-weight:700}
+@media(min-width:640px){.hs{grid-template-columns:repeat(4,1fr)}.hs div{grid-template-columns:1fr;text-align:center;justify-items:center}}
 </style></head><body>
 <div class="top"><a href="/website" id="hm">&larr; Home</a><b>KMDS</b><small>Kingmakers Delivery Service</small></div>
 <div class="w">
-<div id="pick"><h1>Book a delivery</h1><p class="lead">How many parcels are you sending?</p><div class="pk"><button type="button" id="pk1"><b>1 or 2 parcels</b><small>Normal booking. Fill in one parcel, get your tracking number straight away.</small></button><button type="button" id="pk3"><span class="tg">CHEAPER</span><b>3 parcels or more</b><small>Bulk delivery: send many parcels to different places in one booking. Lower price per parcel, and one single tracking link for all of them.</small></button></div></div>
+<div id="pick"><h1>Book a delivery</h1><p class="lead">Send a parcel anywhere KMDS delivers. Book in two minutes and get your tracking number straight away. How many parcels are you sending?</p>
+<div class="pk2">
+<button type="button" class="pc" id="pk1"><span class="ic"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span><span><b>1 or 2 parcels</b><small>Normal booking. Fill in one parcel and get your tracking number straight away.</small><span class="chips"><span>Tracking number</span><span>4-digit pick-up code</span></span></span><span class="go">&rsaquo;</span></button>
+<button type="button" class="pc dk" id="pk3"><span class="tg2">SAVE 10 TO 15%</span><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="8" height="8" rx="1"/><rect x="13" y="11" width="8" height="8" rx="1"/><rect x="8" y="3" width="8" height="8" rx="1"/></svg></span><span><b>3 parcels or more</b><small>Bulk delivery: send many parcels to different places in one booking, at a lower price per parcel.</small><span class="chips"><span>One tracking link</span><span>10% off for 3 to 5</span><span>15% off for 6 or more</span></span></span><span class="go">&rsaquo;</span></button>
+</div>
+<div class="hw"><h2>How it works</h2><div class="hs"><div><i>1</i><p style="margin:0"><b>Book online</b><span>Choose the route, parcel size and receiver.</span></p></div><div><i>2</i><p style="margin:0"><b>Drop at an agency</b><span>Take it to the KMDS agency you chose, with your drop-off code.</span></p></div><div><i>3</i><p style="margin:0"><b>Track it</b><span>Follow your parcel step by step with your tracking number.</span></p></div><div><i>4</i><p style="margin:0"><b>Receiver collects</b><span>The receiver shows a 4-digit code to collect it.</span></p></div></div></div>
+<p class="hp">Need help? <a href="https://wa.me/237641560868" target="_blank" rel="noopener">Chat with us on WhatsApp</a></p></div>
 <div id="form" class="hide">
 <button type="button" class="chg" data-chg="1">&larr; Change number of parcels</button>
 <h1>Book a delivery</h1><p class="lead">Fill in the details. You get your tracking number straight away. Then bring the parcel to any KMDS agency, or send someone with it.</p>
@@ -62,7 +85,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #e0bd58;border-color:#
 <button class="btn" id="bgo">Book bulk delivery</button>
 </div>
 <div id="bdone" class="hide"><div class="c ok"><div class="tick">&#10003;</div><h1 style="margin-top:0">Bulk booking received</h1><p class="lead" style="margin-bottom:6px">Your booking reference</p><div class="ref" id="brf"></div><p class="lead" id="bpp" style="margin:6px 0 4px"></p><p class="lead" style="margin:10px 0 0"><small>Track all your parcels with this one link. Each parcel below has a pick-up code: give it only to that receiver.</small></p><div id="bpl" style="margin-top:10px"></div><div id="bdp"></div><a class="btn" id="btk" href="#" style="margin-top:16px">Track all my parcels</a><a class="btn o" id="bws" target="_blank" rel="noopener" href="#">Save on WhatsApp</a><button class="btn o" id="bagain">Book another</button></div></div>
-<div id="done" class="hide"><div class="c ok"><div class="tick">&#10003;</div><h1 style="margin-top:0">Booking received</h1><p class="lead" style="margin-bottom:10px">Your tracking number</p><div class="ref" id="rf"></div><p class="lead" style="margin:14px 0 4px">Receiver's pick-up code<br><small>Give it only to the receiver. They show it to collect the parcel.</small></p><div class="code" id="cd"></div><div id="dpres"></div><div class="note" style="text-align:left;margin-top:14px">Now bring your parcel to a KMDS agency in <b id="fc2"></b> before 11:30 AM. Mention <b>your name</b> or the tracking number. <span id="pp"></span></div><a class="btn" id="tk" href="#">Track my parcel</a><a class="btn o" id="ws" target="_blank" rel="noopener" href="#">Save details on WhatsApp</a><button class="btn o" id="again" type="button">Book another parcel</button></div></div>
+<div id="done" class="hide"><div class="c ok"><div class="tick">&#10003;</div><h1 style="margin-top:0">Booking received</h1><p class="lead" style="margin-bottom:10px">Your tracking number</p><div class="ref" id="rf"></div><p class="lead" style="margin:14px 0 4px">Receiver's pick-up code<br><small>Give it only to the receiver. They show it to collect the parcel.</small></p><div class="code" id="cd"></div><div id="dpres"></div><div class="note" style="text-align:left;margin-top:14px">Now bring your parcel to a KMDS agency in <b id="fc2"></b>. Mention <b>your name</b> or the tracking number. <span id="pp"></span></div><a class="btn" id="tk" href="#">Track my parcel</a><a class="btn o" id="ws" target="_blank" rel="noopener" href="#">Save details on WhatsApp</a><button class="btn o" id="again" type="button">Book another parcel</button></div></div>
 </div>
 <script>
 (function(){
