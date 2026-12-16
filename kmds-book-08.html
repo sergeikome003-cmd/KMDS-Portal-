@@ -65,6 +65,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #e0bd58;border-color:#
 <div class="c"><h2><i>3</i>Sender (you)</h2><label for="sn">Full name</label><input id="sn" autocomplete="name" maxlength="80"><label for="sp">Phone (WhatsApp)</label><input id="sp" type="tel" inputmode="tel" autocomplete="tel" placeholder="6XX XXX XXX" maxlength="20"></div>
 <div class="c"><h2><i>4</i>Receiver</h2><label for="rn">Full name</label><input id="rn" maxlength="80"><label for="rp">Phone (WhatsApp)</label><input id="rp" type="tel" inputmode="tel" placeholder="6XX XXX XXX" maxlength="20"></div>
 <div class="c"><h2><i>5</i>Collection and payment</h2><label>How does the receiver get it?</label><div class="opt" id="md"><button type="button" data-v="collect" class="on"><span></span><div><b>Collects at the KMDS agency</b><small>The receiver picks it up with a 4-digit code</small></div></button><button type="button" data-v="door"><span></span><div><b>Delivered to the door</b><small>KMDS will call to confirm the address</small></div></button></div><label style="margin-top:16px">Who pays?</label><div class="opt" id="py"><button type="button" data-v="sender" class="on"><span></span><div><b>I pay at the agency</b><small>When you drop the parcel</small></div></button><button type="button" data-v="receiver"><span></span><div><b>The receiver pays on arrival</b></div></button></div><label for="nt">Note (optional)</label><input id="nt" placeholder="Address, landmark, anything we should know" maxlength="300"></div>
+<div id="hzbox" class="c hide"></div>
 <div id="dpbox1"></div>
 <div class="price"><div><small>Price</small><span id="pn" style="font-size:13px;color:#b9b19a">Choose both cities</span></div><b id="pv">-</b></div>
 <div class="note"><b>Drop-off:</b> bring your parcel to a KMDS agency in <span id="fc">your city</span>. <span class="sessn"></span> You can send someone (a friend or bike rider): they only need to give your name or tracking number. You pay at the agency.</div>
@@ -97,10 +98,10 @@ function fill(list){var q=new URLSearchParams(location.search);["from","to"].for
 fill(["Limbe","Douala","Buea"]);
 rpc("public_cities").then(function(r){if(r.ok&&Array.isArray(r.j)&&r.j.length){var f=$("from").value,t=$("to").value;fill(r.j);if(f)$("from").value=f;if(t)$("to").value=t;quote()}});
 async function quote(){var f=$("from").value,t=$("to").value;$("fc").textContent=f||"your city";
- if(!f||!t){$("pv").textContent="-";$("pn").textContent="Choose both cities";return}
- if(f===t){$("pv").textContent="-";$("pn").textContent="Choose two different cities";return}
+ if(!f||!t){baseP=null;$("pv").textContent="-";$("pn").textContent="Choose both cities";return}
+ if(f===t){baseP=null;$("pv").textContent="-";$("pn").textContent="Choose two different cities";return}
  var r=await rpc("public_quote",{p_from:f,p_to:t,p_size:st.size});
- if(r.ok&&typeof r.j==="number"){$("pv").textContent=xaf(r.j);$("pn").textContent=f+" → "+t+" · "+st.size}else{$("pv").textContent="At agency";$("pn").textContent="We confirm the price when you drop the parcel"}}
+ if(r.ok&&typeof r.j==="number"){baseP=r.j;$("pv").textContent=xaf(r.j);$("pn").textContent=f+" → "+t+" · "+st.size;showTotal()}else{$("pv").textContent="At agency";$("pn").textContent="We confirm the price when you drop the parcel"}}
 $("from").onchange=$("to").onchange=quote;$("from").addEventListener("change",function(){dpFill("da",$("from").value)});
 function pick(box,key,attr){$(box).onclick=function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call($(box).children,function(x){x.classList.remove("on")});b.classList.add("on");st[key]=b.getAttribute(attr);if(key==="size")quote()}}
 pick("sz","size","data-s");pick("md","mode","data-v");pick("py","pay","data-v");
@@ -108,15 +109,16 @@ $("go").onclick=async function(){var er=$("er");er.textContent="";var v=function
  if(!f||!t||f===t){er.textContent="Choose two different cities.";return}
  if(!v("sn")||!v("rn")){er.textContent="Enter the sender's and receiver's names.";return}
  if(v("sp").replace(/\D/g,"").length<8||v("rp").replace(/\D/g,"").length<8){er.textContent="Enter valid phone numbers.";return}
+ var hze=hzCheck();if(hze){er.textContent=hze;return}
  var dpe=dpCheck("da",f);if(dpe){er.textContent=dpe;return}
  var b=$("go");b.disabled=true;b.textContent="Booking...";
  var r;try{r=await rpc("book_delivery",{p_from:f,p_to:t,p_size:st.size,p_parcel:v("pd"),p_sname:v("sn"),p_sphone:v("sp"),p_rname:v("rn"),p_rphone:v("rp"),p_mode:st.mode,p_pay:st.pay,p_note:v("nt")})}catch(e){r={ok:false,j:{message:"No internet connection. Try again."}}}
  b.disabled=false;b.textContent="Book delivery";
  if(!r.ok||!r.j||!r.j.ref){er.textContent=(r.j&&r.j.message)||"Could not book right now. Please message us on WhatsApp.";return}
- var dpr=await dpSave("da",r.j.ref);$("dpres").innerHTML=dpHtml(dpr);
+ var dpr=await dpSave("da",r.j.ref);$("dpres").innerHTML=dpHtml(dpr);var hzr=await hzSave(r.j.ref);if(hzr&&hzr.price!=null)r.j.price=hzr.price;
  var link=location.origin+"/track?ref="+r.j.ref;
  $("rf").textContent=r.j.ref;$("cd").textContent=r.j.code||"";$("fc2").textContent=f;$("tk").href="/track?ref="+r.j.ref;
- $("pp").textContent=r.j.price!=null?"Price: "+xaf(r.j.price)+(st.pay==="receiver"?", paid by the receiver on arrival.":", paid at the agency."):"";
+ $("pp").textContent=(r.j.price!=null?"Price: "+xaf(r.j.price)+(st.pay==="receiver"?", paid by the receiver on arrival.":", paid at the agency."):"")+(st.mode==="door"?" Home delivery"+(hzr&&hzr.area?" to "+hzr.area:"")+(hzr&&hzr.fee?" (extra "+xaf(hzr.fee)+" included)":" (KMDS will confirm the extra fee)")+".":"");
  $("ws").href="https://wa.me/?text="+encodeURIComponent("KMDS delivery booked. Tracking number: "+r.j.ref+" ("+f+" to "+t+")."+(dpr?" Drop it at KMDS "+dpr.hub+". Drop-off code: "+dpr.code+".":"")+" Track it: "+link);
  $("form").classList.add("hide");$("done").classList.remove("hide");window.scrollTo(0,0)};
 $("again").onclick=function(){location.href="/book-delivery"};
@@ -133,6 +135,25 @@ dpFill("da","");dpFill("db","");
 function dpCheck(pre,city){var l=DH.filter(function(h){return h.city===city});if(!l.length)return"";if(!$(pre+"hub").value)return"Choose where you will drop the parcel.";var w=DP[pre==="da"?"a":"b"].who;if(w==="rider"&&$(pre+"rp").value.trim()&&$(pre+"rp").value.replace(/\D/g,"").length<8)return"Enter a valid rider phone, or leave it empty.";if(!$(pre+"tk").checked)return"Please tick the box about KMDS responsibility.";return""}
 async function dpSave(pre,ref){if(!$(pre+"hub").value)return null;var w=DP[pre==="da"?"a":"b"].who;try{var r=await rpc("set_dropoff",{p_ref:ref,p_hub:$(pre+"hub").value,p_who:w,p_rname:w==="rider"?$(pre+"rn").value.trim():"",p_rphone:w==="rider"?$(pre+"rp").value.trim():""});if(r.ok&&r.j&&r.j.ok)return r.j}catch(e){}return null}
 function dpHtml(d){if(!d)return'<div class="note" style="text-align:left;margin-top:14px">Bring the parcel to the KMDS agency you chose and give your name or tracking number.</div>';return'<div style="background:#fbf6e6;border:1px solid #ecdcaa;border-radius:14px;padding:14px;margin-top:14px;text-align:left"><div style="font-size:13px;color:#7a7464">Drop your parcel at</div><div style="font-size:19px;font-weight:700">KMDS '+esc(d.hub)+'</div><div style="font-size:13px;color:#7a7464;margin-top:10px">Drop-off code<br><small>Give it to the agency staff, or to your rider to give. Not the same as the receiver\'s code.</small></div><div class="code" style="margin-top:6px">'+esc(d.code)+'</div><div style="font-size:13px;margin-top:8px">Please drop the parcel within <b>2 hours</b>. If you book when the agency is closed, count from the opening time (8:00 AM).</div></div>'}
+/* ---- home delivery area ---- */
+var HZ=[],hzSel={id:"",fee:0,area:""};
+function hzRender(){var b=$("hzbox"),t=$("to").value,l=HZ.filter(function(z){return z.town===t});
+ b.innerHTML='<h2><i>&#9873;</i>Home delivery</h2><div style="font-size:13px;color:#4a4636;margin-bottom:12px;line-height:1.45">Home delivery is done by <b>local motorists</b>, so the extra fee depends on how far your area is. You can also give a junction where the rider can stop.</div>'
+ +(l.length?'<label for="hzsel">Receiver\'s area in '+esc(t)+'</label><select id="hzsel"><option value="">Choose the area</option>'+l.map(function(z){return'<option value="'+z.id+'">'+esc(z.area)+' (+'+z.fee+' FCFA)</option>'}).join("")+'<option value="other">My area is not listed</option></select>':'')
+ +'<div id="hzoth" class="'+(l.length?'hide':'')+'"><label for="hztx">'+(l.length?'Write the area or junction':'Area or junction in '+esc(t||"the receiver\'s town"))+'</label><input id="hztx" maxlength="120" placeholder="e.g. Mile 4 junction"><div style="font-size:12px;color:#7a7464;margin-top:6px">KMDS confirms the extra fee (500 to 750 FCFA) when it receives the parcel.</div></div>'
+ +'<div id="hzfee" style="margin-top:10px;font-weight:700;color:#8a6414"></div>';
+ var s=$("hzsel");if(s)s.onchange=function(){hzSel={id:"",fee:0,area:""};var v=s.value;if(v==="other"){$("hzoth").classList.remove("hide")}else{$("hzoth").classList.add("hide");var z=HZ.filter(function(x){return String(x.id)===v})[0];if(z)hzSel={id:z.id,fee:z.fee,area:z.area}}hzFee()};
+ var x=$("hztx");if(x)x.oninput=hzFee;hzFee()}
+function hzOn(){return st.mode==="door"}
+function hzFee(){var e=$("hzfee");if(!e)return;e.textContent=hzSel.fee?"Home delivery extra: +"+xaf(hzSel.fee):"";showTotal()}
+var baseP=null;
+function showTotal(){if(baseP==null)return;var f=hzOn()?hzSel.fee:0;$("pv").textContent=xaf(baseP+f);if(f)$("pn").textContent=$("pn").textContent.split(" + home")[0]+" + home delivery "+f}
+function hzToggle(){var on=hzOn();$("hzbox").classList.toggle("hide",!on);if(on)hzRender();else{hzSel={id:"",fee:0,area:""};showTotal()}}
+$("md").addEventListener("click",function(){setTimeout(hzToggle,0)});
+$("to").addEventListener("change",function(){hzSel={id:"",fee:0,area:""};if(hzOn())hzRender()});
+rpc("public_home_zones").then(function(r){if(r.ok&&Array.isArray(r.j)){HZ=r.j;if(hzOn())hzRender()}});
+function hzCheck(){if(!hzOn())return"";var s=$("hzsel");if(s&&s.value==="")return"Choose the receiver's area for home delivery.";var other=!s||s.value==="other";if(other&&!($("hztx")&&$("hztx").value.trim()))return"Write the receiver's area or junction.";return""}
+async function hzSave(ref){if(!hzOn())return null;var s=$("hzsel"),other=!s||s.value==="other";try{var r=await rpc("set_home_delivery",{p_ref:ref,p_zone:other?null:hzSel.id,p_text:other?($("hztx").value.trim()):null});if(r.ok&&r.j&&r.j.ok)return r.j}catch(e){}return null}
 /* ---- bulk + sessions ---- */
 function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function sessNote(){return'<table class="st"><tr><td>8:00 AM – 11:30 AM</td><td>Leaves 12:00 noon, arrives about 4:00 PM</td></tr><tr><td>12:00 PM – 4:30 PM</td><td>Leaves 4:30 PM, arrives about 6:00 PM</td></tr><tr><td>After 4:30 PM</td><td>Leaves early next morning (8:00 AM)</td></tr></table>'}
