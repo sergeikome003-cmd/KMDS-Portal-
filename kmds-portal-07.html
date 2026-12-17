@@ -7,6 +7,10 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>KMDS General Management System</title>
+<link rel="manifest" href="/kmds-app.webmanifest">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" type="image/png" href="/kmds-icon-192.png">
+<link rel="apple-touch-icon" href="/kmds-icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 var SUPABASE_URL = "https://qfocanqogkugdyzatjty.supabase.co";
@@ -2900,5 +2904,5 @@ $m("mk-body").addEventListener("click",async function(e){
   if(open){var b=document.querySelector('nav button[data-tab="'+saved.t+'"]');clearInterval(iv);if(b&&!b.classList.contains("active"))b.click();return}
   if(tries>60)clearInterval(iv)},250)})();
 </script>
-</body>
+<script>try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/kmds-sw.js")}catch(e){}</script></body>
 </html>
