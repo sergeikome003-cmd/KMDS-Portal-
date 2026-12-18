@@ -220,7 +220,7 @@ function buildNav(){var agent=isAgent(),it=agent?[["new","New parcel","Daily wor
  $("nb").onclick=function(){go("new")}}
 function updBadge(){var seen={},n=0;dels.forEach(function(d){if(d.status!=="booked"||!dpMine(d))return;if(d.bulk_id){if(!seen[d.bulk_id]){seen[d.bulk_id]=1;n++}}else n++});var put=function(v,c){[].forEach.call(document.querySelectorAll('[data-v="'+v+'"] .bdg'),function(e){e.textContent=c||"";e.style.display=c?"inline-block":"none"})},hb=me&&me.hub_id,ag=me&&me.role==="agent",open=0,wait=0,inc=0;
  dels.forEach(function(d){if(d.status==="new"&&(!ag||d.origin_hub===hb))wait++;if(d.status==="new"||d.status==="in_transit"||d.status==="arrived")open++;if(ag&&d.status==="in_transit"&&d.dest_hub===hb)inc++});
- put("ob",n);put("dl","");put("dsp",dspCount())}
+ put("ob",n);put("dl",todoCount());put("dsp",dspCount())}
 
 async function load(quiet){
  var r=await sb.from("deliveries").select("*").order("created_at",{ascending:false}).limit(isMgr()?1000:300);
@@ -269,7 +269,7 @@ var cl=[];hubs.forEach(function(h){if(h.city&&cl.indexOf(h.city)<0)cl.push(h.cit
   tiles='<div class="tl"><div><b>'+ow+'</b><small>Expected, on the way</small></div><div><b>'+ar+'</b><small>Arrived, to collect</small></div><div><b style="color:'+(pb?"#a33":"inherit")+'">'+pb+'</b><small>Problems</small></div></div>'}
  var go2=view==="dl"&&isMgr()?'<button class="btn g w" data-go="ctl" style="margin-bottom:12px">Control and print reports (all agencies)</button>':'';
  var flw=false&&filt.hub?'<div class="chips" style="margin-bottom:12px"><button type="button" data-flow="all" class="'+(filt.flow==="all"?"on":"")+'">All</button><button type="button" data-flow="in" class="'+(filt.flow==="in"?"on":"")+'">Incoming to '+esc(hubName(filt.hub))+'</button><button type="button" data-flow="out" class="'+(filt.flow==="out"?"on":"")+'">Outgoing from '+esc(hubName(filt.hub))+'</button></div>':'';
- return'<h1>'+title+'</h1><p class="sub">'+sub+'</p>'+go2+tiles+ptabs+'<div class="mu" style="margin-bottom:8px">'+(view==="dl"?(PD[pTab]||""):"")+'</div>'+'<div class="c tb">'+tools+'<div class="tbw"><table><thead><tr><th>Tracking no.</th><th>Route</th><th class="hm">Sender / receiver</th><th>Status</th><th class="hm">Price</th><th class="hm">Payment</th></tr></thead><tbody id="tbd">'+body+'</tbody></table></div><div class="pgn"><span>Showing '+shown.length+' of '+rows.length+'</span><span></span></div></div>'}
+ return'<h1>'+title+'</h1><p class="sub">'+sub+'</p>'+go2+(view==="dl"?todoHtml():"")+tiles+ptabs+'<div class="mu" style="margin-bottom:8px">'+(view==="dl"?(PD[pTab]||""):"")+'</div>'+'<div class="c tb">'+tools+'<div class="tbw"><table><thead><tr><th>Tracking no.</th><th>Route</th><th class="hm">Sender / receiver</th><th>Status</th><th class="hm">Price</th><th class="hm">Payment</th></tr></thead><tbody id="tbd">'+body+'</tbody></table></div><div class="pgn"><span>Showing '+shown.length+' of '+rows.length+'</span><span></span></div></div>'}
 $("pg").addEventListener("change",function(e){var f=e.target.getAttribute("data-f");if(f){filt[f]=e.target.value;render()}});
 $("pg").addEventListener("click",function(e){var gb=e.target.closest("[data-go]");if(gb){go(gb.getAttribute("data-go"));return}var cb=e.target.closest("[data-cback]");if(cb){cityOpen=false;filt.city="";render();window.scrollTo(0,0);return}var sc=e.target.closest("[data-stc]");if(sc){filt.st=sc.getAttribute("data-stc");render();return}var ci=e.target.closest("[data-ctyi]");if(ci){filt.city=ci.getAttribute("data-ctyi");filt.dir="from";filt.st="open";cityOpen=true;render();window.scrollTo(0,0);return}var c=e.target.closest("[data-cty]");if(c){var cv=c.getAttribute("data-cty");filt.city=cv;filt.dir="to";filt.st="open";cityOpen=!!cv;render();window.scrollTo(0,0);return}var fw=e.target.closest("[data-flow]");if(fw){filt.flow=fw.getAttribute("data-flow");render();return}var dr=e.target.closest("[data-dir]");if(dr){filt.dir=dr.getAttribute("data-dir");render();return}var lt=e.target.closest(".dl-late");if(lt){openDr(lt.getAttribute("data-id"));return}var r=e.target.closest("tr.row");if(r)openDr(r.getAttribute("data-id"))});
 
@@ -471,11 +471,11 @@ function dHand(){var H=dscope();return dels.filter(function(d){return d.status==
 function dDone(){var H=dscope(),td=dayKey(new Date());return dels.filter(function(d){return d.status==="delivered"&&dayKey(d.updated_at)===td&&(!H||d.dest_hub===H)&&qmatch(d)})}
 function dw(d){var t=evA[d.id]||d.updated_at||d.created_at;return Math.max(0,Math.floor((Date.now()-new Date(t).getTime())/864e5))}
 function dwPill(n){return'<span class="pill '+(n>=30?"p-rd":n>=3?"p-or":"p-gr")+'">'+(n===0?"today":n+(n===1?" day":" days"))+'</span>'}
-async function dpLoad(){if(Date.now()-lastD<45000&&dpLoaded){if(view==="dsp"||view==="od")render();return}lastD=Date.now();
+async function dpLoad(){if(Date.now()-lastD<45000&&dpLoaded){if(view==="dsp"||view==="od"||view==="dl")render();return}lastD=Date.now();
  try{if(!dpLoaded){var r=await sb.from("departures").select("*").order("created_at",{ascending:false}).limit(600);if(!r.error){(r.data||[]).forEach(function(x){dpD[x.id]=x});dpLoaded=true}var dv=await sb.from("drivers").select("*").eq("active",true).order("name");if(!dv.error)drvSaved=dv.data||[]}
  if(view==="od"||dTab==="hand"){var ids=dels.filter(function(d){return d.status==="arrived"&&!evA[d.id]}).map(function(d){return d.id});for(var i=0;i<ids.length&&i<1500;i+=100){var q=await sb.from("delivery_events").select("delivery_id,at").eq("status","arrived").in("delivery_id",ids.slice(i,i+100));(q.data||[]).forEach(function(e){if(!evA[e.delivery_id]||e.at>evA[e.delivery_id])evA[e.delivery_id]=e.at})}}
  if(dTab==="leave"||view!=="dsp")await sentLoad()}catch(x){}
- if(view==="dsp"||view==="od")render()}
+ if(view==="dsp"||view==="od"||view==="dl")render();try{updBadge()}catch(x){}}
 function dspHtml(){var nL=outRows().length,nA=dArr().length,nH=dHand().length,tb=function(k,t,n){return'<button type="button" data-dt="'+k+'" class="'+(dTab===k?"on":"")+'">'+t+' <b>'+n+'</b></button>'};
  var hubSel=isAgent()?"":'<div class="rpbar"><select class="in" data-f="hub" style="max-width:240px"><option value="">All agencies</option>'+hubs.map(function(h){return'<option value="'+h.id+'"'+(filt.hub===h.id?" selected":"")+'>'+esc(h.name)+'</option>'}).join("")+'</select></div>';
  return'<h1>Dispatch</h1><p class="sub">All parcel movement: parcels leaving, parcels arriving, and handover to receivers.</p>'+hubSel+(dTab==="leave"?dBar():'')+'<div class="chips" style="margin-bottom:14px">'+tb("leave","Leaving",nL)+tb("arrive","Arriving",nA)+tb("hand","Handover",nH)+'</div>'+todayBox()+(dTab==="leave"?'<div style="margin-bottom:12px"><button class="btn" data-sdpr="1">Print drivers\' sheet (today)</button></div>'+lvHtml()+sentHtml():dTab==="arrive"?arHtml():hvHtml())}
@@ -546,7 +546,22 @@ var PT=[["new","Received"],["in_transit","In transit"],["arrived","Arrived"],["d
 function pScope(d){var H=isAgent()?me.hub_id:filt.hub;return!H||d.origin_hub===H||d.dest_hub===H}
 function pCnt(k){return dels.filter(function(d){return pScope(d)&&(k==="all"||(k==="issue"?!!d.issue_type:d.status===k))}).length}
 function nextHint(d){var m={booked:"Next: Online, Receive",new:"Waiting to leave. Next: Dispatch, Leaving",in_transit:"On the way. Next: Dispatch, Arriving",arrived:"Waiting for the receiver. Next: Dispatch, Handover"}[d.status];return m?'<span class="hint">'+m+'</span>':''}
-function dspCount(){if(!me)return 0;var ag=isAgent(),H=me.hub_id,n=0;dels.forEach(function(d){if(d.status==="new"&&(!ag||d.origin_hub===H))n++;else if((d.status==="in_transit"||d.status==="arrived")&&(!ag||d.dest_hub===H||(d.status==="in_transit"&&d.to_city===myCity())))n++});return n+sentTodo()}
+
+function tdAge(d){var t=new Date(d.updated_at||d.created_at).getTime(),h=Math.max(0,Math.round((Date.now()-t)/36e5));return h<48?h+" h":Math.round(h/24)+" days"}
+function todoItems(){var L=[];if(!me)return L;var ag=isAgent(),H=me.hub_id;
+ if(typeof sentReady!=="undefined"&&sentReady&&typeof sentSet==="function")sentSet().forEach(function(d){if((d.status==="arrived"||d.status==="delivered")&&!infD[d.id+":sender_arrived"])L.push({k:"msg",d:d,t:"Tell the sender it arrived"});if(d.status==="delivered"&&!infD[d.id+":sender_collected"])L.push({k:"msg",d:d,t:"Tell the sender it was collected"})});
+ dels.forEach(function(d){if(d.status!=="arrived")return;if(ag&&d.dest_hub!==H)return;
+  if(d.delivery_mode==="door"){if(!d.received_via)L.push({k:"home",d:d,t:d.out_at?"Home delivery out, not confirmed yet":"Home delivery: send it out"})}
+  else L.push({k:"wait",d:d,t:"Waiting for the receiver to collect"})});
+ return L}
+function todoCount(){try{return todoItems().length}catch(e){return 0}}
+function todoHtml(){var L=todoItems();var G=[["msg","Messages to send","#b86e00"],["home","Home delivery","#2b6fd1"],["wait","Arrived, not collected","#1f8a5b"]];
+ var h='<div class="c" style="padding:16px;margin-bottom:14px"><b>To do ('+L.length+')</b><div class="mu" style="margin:2px 0 8px">Tap a line to open the parcel and do the next step.</div>';
+ if(!L.length)return h+'<div class="ok" style="padding:10px">&#10003; Nothing waiting. All parcels are up to date.</div></div>';
+ G.forEach(function(g){var r=L.filter(function(x){return x.k===g[0]});if(!r.length)return;h+='<div style="margin-top:10px"><b style="color:'+g[2]+'">'+g[1]+' ('+r.length+')</b>'+r.slice(0,8).map(function(x){return'<div data-td="'+x.d.id+'" style="display:flex;justify-content:space-between;gap:10px;padding:9px 4px;border-top:1px solid #eee;cursor:pointer"><span><b>'+esc(x.d.ref)+'</b> &middot; '+esc(NM(x.d.receiver_name))+'<br><span class="mu" style="font-size:12.5px">'+esc(x.t)+'</span></span><span class="mu" style="white-space:nowrap">'+esc(tdAge(x.d))+'</span></div>'}).join("")+(r.length>8?'<div class="mu" style="padding:6px 4px">+ '+(r.length-8)+' more. Search above to find them.</div>':'')+'</div>'});
+ return h+'</div>'}
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-td]");if(t)openDr(t.getAttribute("data-td"))});
+function dspCount(){if(!me)return 0;var ag=isAgent(),H=me.hub_id,n=0;dels.forEach(function(d){if(d.status==="new"&&(!ag||d.origin_hub===H))n++;else if((d.status==="in_transit"||d.status==="arrived")&&(!ag||d.dest_hub===H||(d.status==="in_transit"&&d.to_city===myCity())))n++});return n}
 function askEdit(d){return new Promise(function(res){if(!d){res(null);return}
  var o=document.createElement("div");o.style.cssText="position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:400;display:flex;align-items:center;justify-content:center;padding:16px";
  var f=function(id,l,v,extra){return'<label class="f">'+l+'</label><input class="in" id="'+id+'" value="'+esc(v||"")+'" '+(extra||"")+'>'};
@@ -633,6 +648,7 @@ var GT=[
  {t:"Home delivery: parcel received by the receiver",s:["The bell shows Parcel received","Tap it, then tap See photo","Tap Reply: thank you and send on WhatsApp","If nothing after 2 hours the bell says not confirmed. Call the receiver"],v:"dl"},
  {t:"Add or change a home delivery fee",s:["Open Parcels and tap the parcel","Tap Home delivery fee","Write the receiver's area and the fee (500 to 750 FCFA)","Leave the area empty to remove home delivery"],v:"dl"},
  {t:"Parcel not dropped (online booking)",s:["The bell shows parcels not yet dropped after 2 hours","Tap it and open Online bookings","Call the sender or the rider","Rider details are erased after 30 days"],v:"ob"},
+ {t:"See what still needs work",s:["Open Parcels. The To do box is at the top","Messages to send: tap a line, then send the WhatsApp message","Home delivery and Arrived, not collected: tap a line to open the parcel","The Dispatch number counts only parcels that must move: leaving, arriving, handover"],v:"dl"},
  {t:"Read the bell",s:["Tap the bell at the top","Backup needed: open Control and tap Backup","Not yet dropped, delayed, received, not confirmed: tap the line to open it","All clear means nothing needs you"],v:"ov"},
  {t:"Send parcels to another city",s:["Open Dispatch, then Leaving","Tap Send on a destination","Write the driver once","The parcels become In transit"],v:"dsp",tab:"leave"},
  {t:"Parcels arrived at my agency",s:["Open Dispatch, then Arriving","Check the driver's parcels","Tap Mark all arrived","Tell each receiver by WhatsApp. For home delivery use Out for delivery instead of waiting for pick-up"],v:"dsp",tab:"arrive"},
