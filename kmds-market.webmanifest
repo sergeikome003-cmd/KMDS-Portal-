@@ -1,7 +1,7 @@
 {
  "id": "/market",
- "name": "KIMKER - KMDS Marketplace",
- "short_name": "KIMKER",
+ "name": "Kimker Mart",
+ "short_name": "Kimker Mart",
  "start_url": "/market",
  "scope": "/market",
  "display": "standalone",
