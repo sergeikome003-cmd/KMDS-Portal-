@@ -864,23 +864,33 @@ function add(id,btn){var p=find(id);if(!p||p.in_stock===false)return;var c=cart.
  if(c)c.q++;else cart.push({id:p.id,s:p.seller_id,t:p.title,pr:p.price_xaf,shop:p.shop_name,img:(p.image_urls||[])[0]||"",n:(p.image_urls||[]).length,ph:1,q:1});
  save();if(btn){btn.textContent="Added ✓";setTimeout(function(){btn.textContent="Add to cart"},1200)}}
 function total(){return cart.reduce(function(a,c){return a+c.pr*c.q},0)}
+var BASE=2000,ZN=[],dl={m:"pick",z:""},PICK="Pickup at KMDS agency, Limbe";
+api("mk_public_settings?key=eq.delivery_base&select=value").then(function(r){return r.ok?r.json():[]}).then(function(a){var n=parseInt(a[0]&&a[0].value,10);if(n>0)BASE=n}).catch(function(){});
+api("rpc/public_home_zones",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(function(r){return r.ok?r.json():[]}).then(function(a){ZN=Array.isArray(a)?a:[]}).catch(function(){});
+function zone(){return ZN.filter(function(z){return String(z.id)===dl.z})[0]}
+function fee(){var z=zone();return BASE+(dl.m==="home"&&z?+z.fee||0:0)}
+function many(){return cart.reduce(function(a,c){return a+c.q},0)>=4}
+function dlHtml(){return '<label>How do you want your parcel?</label><select id="k-mode" style="width:100%;padding:12px;font-size:16px;border-radius:8px;border:1px solid #cfc8b4"><option value="pick"'+(dl.m==="pick"?" selected":"")+'>I will pick it up at the KMDS agency</option><option value="home"'+(dl.m==="home"?" selected":"")+'>Home delivery</option></select>'+
+ (dl.m==="home"?'<label>Your area</label><select id="k-zone" style="width:100%;padding:12px;font-size:16px;border-radius:8px;border:1px solid #cfc8b4"><option value="">My area is not listed / choose</option>'+ZN.map(function(z){return '<option value="'+esc(z.id)+'"'+(String(z.id)===dl.z?" selected":"")+'>'+esc(z.area)+(z.city?" ("+esc(z.city)+")":"")+' +'+xaf(z.fee)+'</option>'}).join("")+'</select>':'')}
+function totHtml(){return '<div class="tot">Goods: <b>'+xaf(total())+'</b><br>Delivery from: <b>'+xaf(fee())+'</b>'+(dl.m==="home"&&!zone()?' + area fee':'')+'<br>Estimated total: <b>'+xaf(total()+fee())+'</b><br><small>'+(many()?'You have several items, so this may be a big parcel. ':'')+'Big or heavy parcels may cost more. KMDS confirms the full total before you pay.</small></div>'}
 function drawCart(){
  if(!cart.length){open_('<h2>Your cart</h2><p class="meta" style="margin:10px 0">Your cart is empty. Tap "Add to cart" on any product.</p>');return}
  var who=get("km_me",{});
  open_('<h2>Your cart</h2>'+cart.map(function(c,i){var o="";for(var k=1;k<=c.n;k++)o+='<option value="'+k+'"'+(k===c.ph?" selected":"")+'>Photo '+k+'</option>';
   return '<div class="km-row">'+(c.img?'<img src="'+encodeURI(c.img)+'" alt="">':'')+'<div><b>'+esc(c.t)+'</b><div class="meta">'+esc(c.shop)+' · '+xaf(c.pr)+'</div><button data-kq="'+i+'" data-d="-1" aria-label="Less">−</button> <b>'+c.q+'</b> <button data-kq="'+i+'" data-d="1" aria-label="More">+</button>'+(c.n>1?' <select data-kph="'+i+'" aria-label="Which one">'+o+'</select>':'')+' <button data-krm="'+i+'">Remove</button></div></div>'}).join("")+
- '<div class="tot">Goods total: <b>'+xaf(total())+'</b><br><small>KMDS confirms stock, delivery fee and full total on WhatsApp before you pay.</small></div>'+
- '<label>Your name</label><input id="k-name" autocomplete="name"><label>Phone / WhatsApp number</label><input id="k-phone" type="tel" autocomplete="tel"><label>Delivery location (town, quarter, landmark)</label><input id="k-loc">'+
+ dlHtml()+totHtml()+
+ '<label>Your name</label><input id="k-name" autocomplete="name"><label>Phone / WhatsApp number</label><input id="k-phone" type="tel" autocomplete="tel"><div'+(dl.m==="home"?"":' hidden')+'><label>Delivery location (town, quarter, landmark)</label><input id="k-loc"></div>'+
  '<button class="btn" id="k-go" style="width:100%;margin-top:12px">Place order on WhatsApp</button><div class="err" id="k-err"></div>');
  $("k-name").value=who.name||"";$("k-phone").value=who.phone||"";$("k-loc").value=who.loc||""}
 function order(){
- var name=$("k-name").value.trim(),phone=$("k-phone").value.trim(),loc=$("k-loc").value.trim(),er=$("k-err"),b=$("k-go");
+ var name=$("k-name").value.trim(),phone=$("k-phone").value.trim(),z=zone(),loc=dl.m==="home"?$("k-loc").value.trim():PICK,er=$("k-err"),b=$("k-go");
+ var how=dl.m==="home"?"Home delivery"+(z?" ("+z.area+")":""):"Pickup at KMDS agency";how+=", delivery from "+xaf(fee())+(dl.m==="home"&&!z?" + area fee":"");
  if(name.length<2||phone.replace(/\D/g,"").length<8||!loc){er.textContent="Please enter your name, a valid phone number and your location.";return}
- set("km_me",{name:name,phone:phone,loc:loc});b.disabled=true;b.textContent="Please wait...";
+ set("km_me",{name:name,phone:phone,loc:dl.m==="home"?loc:get("km_me",{}).loc||""});b.disabled=true;b.textContent="Please wait...";
  var group=mkRef(),items=cart.map(function(c){return{ref:mkRef(),c:c,t:c.t+(c.n>1?" [Photo "+c.ph+"]":"")}});
- var url="https://wa.me/"+WA+"?text="+encodeURIComponent("Hello Kimker Mart.\nOrder: "+group+"\n"+items.map(function(x){return "- "+x.t+" x"+x.c.q+" = "+xaf(x.c.pr*x.c.q)+" ("+x.c.shop+") Ref "+x.ref}).join("\n")+"\nGoods total: "+xaf(total())+"\nName: "+name+"\nPhone: "+phone+"\nDeliver to: "+loc);
+ var url="https://wa.me/"+WA+"?text="+encodeURIComponent("Hello Kimker Mart.\nOrder: "+group+"\n"+items.map(function(x){return "- "+x.t+" x"+x.c.q+" = "+xaf(x.c.pr*x.c.q)+" ("+x.c.shop+") Ref "+x.ref}).join("\n")+"\nGoods total: "+xaf(total())+"\n"+how+"\nName: "+name+"\nPhone: "+phone+"\nDeliver to: "+loc);
  var done=[];
- items.reduce(function(chain,x){return chain.then(function(){return api("mk_enquiries",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ref:x.ref,seller_id:x.c.s,product_id:x.c.id,product_title:x.t,qty:x.c.q,buyer_name:name,buyer_phone:phone,delivery_location:loc,message:"CART ORDER "+group})}).then(function(r){if(!r.ok)throw 0;done.push(x)})})},Promise.resolve())
+ items.reduce(function(chain,x){return chain.then(function(){return api("mk_enquiries",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ref:x.ref,seller_id:x.c.s,product_id:x.c.id,product_title:x.t,qty:x.c.q,buyer_name:name,buyer_phone:phone,delivery_location:loc,message:"CART ORDER "+group+" | "+how})}).then(function(r){if(!r.ok)throw 0;done.push(x)})})},Promise.resolve())
  .then(function(){set("km_orders",done.map(function(x){return{ref:x.ref,t:x.t,q:x.c.q}}).concat(get("km_orders",[])).slice(0,30));cart=[];save();
   open_('<h2>Order saved</h2><p style="margin:10px 0">Order <b>'+group+'</b>. Send it on WhatsApp so KMDS can confirm.</p><a class="btn" style="display:block;text-align:center" href="'+url+'" target="_blank" rel="noopener">Send on WhatsApp</a>')})
  .catch(function(){cart=cart.filter(function(c){return !done.some(function(x){return x.c===c})});save();b.disabled=false;b.textContent="Try again";er.innerHTML='Your order could not be saved. You can still <a target="_blank" rel="noopener" href="'+url+'">send it on WhatsApp</a>.'})}
@@ -906,7 +916,7 @@ document.addEventListener("click",function(e){
  if(x=q("[data-krm]")){cart.splice(+x.dataset.krm,1);save();keep();return}
  if(q("#k-go"))order()},true);
 function keep(){var v=["k-name","k-phone","k-loc"].map(function(i){return $(i)&&$(i).value});drawCart();["k-name","k-phone","k-loc"].forEach(function(i,n){if($(i)&&v[n])$(i).value=v[n]})}
-document.addEventListener("change",function(e){var i=e.target.getAttribute&&e.target.getAttribute("data-kph");if(i!=null){cart[+i].ph=+e.target.value;save()}});
+document.addEventListener("change",function(e){if(e.target.id==="k-mode"){dl.m=e.target.value;keep();return}if(e.target.id==="k-zone"){dl.z=e.target.value;keep();return}var i=e.target.getAttribute&&e.target.getAttribute("data-kph");if(i!=null){cart[+i].ph=+e.target.value;save()}});
 save();
 })();</script>
 <style>#ka-desk{position:fixed;right:16px;bottom:74px;z-index:50;background:#111;color:#e9c878;border:1px solid #c9a24a;border-radius:30px;padding:12px 16px;font-weight:700;cursor:pointer}@media(max-width:760px){#ka-desk{display:none}}.ka-link{background:none;border:0;text-decoration:underline;cursor:pointer;color:inherit;padding:12px 0;font:inherit}</style>
@@ -960,5 +970,15 @@ document.addEventListener("click",function(e){
 var h=location.hash;if(/type=recovery/.test(h)){window.__kaRec=new URLSearchParams(h.slice(1)).get("access_token");history.replaceState(null,"",location.pathname);setTimeout(function(){open_('<h2>Choose a new password</h2><label>New password</label><input id="ka-pass" type="password" autocomplete="new-password"><button class="btn" data-ka-do="newpass" style="width:100%;margin-top:12px">Save password</button><div class="err" id="ka-err"></div>')},300)}
 else if(/access_token=/.test(h))history.replaceState(null,"",location.pathname);
 fill();
+})();</script>
+<style>#km-ban{position:relative;height:150px;flex:none;border-radius:14px;overflow:hidden;background:#111;color:#fff;cursor:pointer;margin:4px 0 12px}#km-ban .bg{position:absolute;inset:0;background:center/cover}#km-ban .tx{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.88))}#km-ban b{display:block;font-size:18px;color:#e9c878}#km-ban small{font-size:13px}#km-ban i{position:absolute;top:8px;left:10px;font-style:normal;font-size:10px;letter-spacing:.1em;background:#000a;padding:3px 8px;border-radius:10px}@media(max-width:760px){.lay>main>#km-ban{order:2}}@media(min-width:761px){#km-ban{height:220px}}</style>
+<script>(function(){
+var sb=document.querySelector(".lay .sbar");if(!sb)return;
+var D=[{tag:"FOR VENDORS",title:"Sell on Kimker Mart",note:"Apply today. KMDS verifies every shop.",go:"sell"},{tag:"DELIVERY",title:"Pick up or home delivery",note:"Delivered by KMDS Cameroon.",go:"support"},{tag:"NEW",title:"Your account is here",note:"Save your address and see your orders.",go:"acct"}],i=0;
+var d=document.createElement("div");d.id="km-ban";d.setAttribute("role","button");d.tabIndex=0;var c=document.getElementById("km-chips");(c||sb).after(d);
+function draw(){var x=D[i%D.length];d.innerHTML=(x.image_url?'<div class="bg"></div>':'')+'<i>'+esc(x.tag||"ADVERT")+'</i><div class="tx"><b>'+esc(x.title)+'</b><small>'+esc(x.note||"")+'</small></div>';if(x.image_url)d.querySelector(".bg").style.backgroundImage="url('"+encodeURI(x.image_url).replace(/'/g,"%27")+"')"}
+d.onclick=function(){var x=D[i%D.length];if(x.seller_id)showShop(x.seller_id);else if(x.go==="acct"){var a=document.querySelector('[data-km="me"]');if(a)a.click()}else if(x.go)showPage(x.go);else open_('<h2>'+esc(x.title)+'</h2><img src="'+encodeURI(x.image_url)+'" alt="" style="width:100%;border-radius:10px;margin:8px 0"><p>'+esc(x.note||"")+'</p>')};
+draw();setInterval(function(){if(!document.hidden){i=(i+1)%D.length;draw()}},4500);
+api("mk_spotlight?select=*&active=eq.true&order=sort_order.asc,created_at.desc&limit=12").then(function(r){return r.ok?r.json():[]}).then(function(a){var A=a.filter(function(x){return x.title&&x.image_url}).map(function(x){x.tag=x.placement==="ads"?"ADVERT":"TRENDING";return x});if(A.length){D=A.concat(D);i=0;draw()}}).catch(function(){});
 })();</script>
 </body></html>
